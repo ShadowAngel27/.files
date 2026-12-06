@@ -291,7 +291,7 @@ done
 (( DRY_RUN )) && say "Dry run: nothing will be changed"
 
 if [[ "$(readlink -f "$REPO")" == "$(readlink -f "$CONFIG")" ]]; then
-    die "this repository is your ~/.config itself. Clone it somewhere else (for example ~/.dotfiles) and run the installer from there."
+    die "this repository is your ~/.config itself. Clone it somewhere else (for example ~/.files) and run the installer from there."
 fi
 
 if (( UNINSTALL )); then

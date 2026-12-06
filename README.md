@@ -1,4 +1,4 @@
-# Hyprland dotfiles
+# .files: Hyprland dotfiles
 
 A dark, minimal [Hyprland](https://hypr.land) desktop for Arch based systems (made on CachyOS).
 Text-only Waybar, a Spotlight-style launcher, a battery-saving eco mode, wallpapers (also animated ones),
@@ -47,8 +47,8 @@ a lock screen, screenshots with an editor and a Wi-Fi hotspot button. One instal
 ## Install
 
 ```sh
-git clone https://github.com/ShadowAngel27/.dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
+git clone https://github.com/ShadowAngel27/.files.git ~/.files
+cd ~/.files
 ./install.sh
 ```
 
@@ -75,7 +75,7 @@ After the install:
 2. Open `~/.config/hypr/local.lua` and set your keyboard layout, monitors and GPUs (see [Customize](#customize)).
 3. Log out and start the **Hyprland** session from your login manager.
 
-To update later: `cd ~/.dotfiles && git pull && ./install.sh --no-packages`.
+To update later: `cd ~/.files && git pull && ./install.sh --no-packages`.
 
 ## Keybinds
 
