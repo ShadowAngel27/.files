@@ -1,21 +1,59 @@
 #!/usr/bin/env fish
-# usage: wallpaper.fish next | toggle | apply
-set cfg ~/.config/hypr
-set dir ~/Pictures/Wallpapers
-set modefile $cfg/wallpaper-mode
-set imgfile $cfg/current-wallpaper
-set vidfile $cfg/current-video
+# Wallpaper manager: static images through hyprpaper, animated videos through mpvpaper.
+#
+# usage: wallpaper.fish next | toggle | apply | init
+#   next    pick another random wallpaper (image or video, depending on the mode)
+#   toggle  switch between static and animated mode
+#   apply   show the saved wallpaper (used at login and after power mode changes)
+#   init    write hyprpaper.conf for the saved wallpaper (run before hyprpaper starts)
+#
+# Put images (jpg, png, webp) and videos (mp4, mkv, webm) in ~/Pictures/Wallpapers.
+# The current choice is remembered in ~/.local/state/hypr/.
+# Eco mode always uses the static image to save battery.
 
+set state (set -q XDG_STATE_HOME; and echo $XDG_STATE_HOME; or echo $HOME/.local/state)/hypr
+set run (set -q XDG_RUNTIME_DIR; and echo $XDG_RUNTIME_DIR; or echo /tmp)/hypr-power
+set dir ~/Pictures/Wallpapers
+set modefile $state/wallpaper-mode
+set imgfile $state/current-wallpaper
+set vidfile $state/current-video
+mkdir -p $state
+
+set images (find -L $dir -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null | sort)
+set videos (find -L $dir -maxdepth 1 -type f \( -iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' \) 2>/dev/null | sort)
+
+# Saved choices; fall back to the first file in the folder if the saved one is gone
 set mode static
 test -f $modefile; and set mode (cat $modefile)
-test -f $cfg/eco-active; and set mode static
-set img $dir/wallpaper.jpg
+test -f $run/eco-active; and set mode static
+
+set img
 test -f $imgfile; and set img (cat $imgfile)
-set vid $dir/animated.mp4
+if test -z "$img"; or not test -f "$img"
+    set img
+    test (count $images) -gt 0; and set img $images[1]
+end
+
+set vid
 test -f $vidfile; and set vid (cat $vidfile)
+if test -z "$vid"; or not test -f "$vid"
+    set vid
+    test (count $videos) -gt 0; and set vid $videos[1]
+end
+
+# No video available: stay in static mode
+test "$mode" = animated; and test -z "$vid"; and set mode static
+
+# `init` only prepares the hyprpaper config. It fails when there is no image,
+# so the autostart line does not start hyprpaper for nothing.
+if test "$argv[1]" = init
+    test -n "$img"; or exit 1
+    printf '%s\n' 'wallpaper {' '    monitor =' "    path = $img" '    fit_mode = cover' '}' 'splash = false' 'ipc = true' > ~/.config/hypr/hyprpaper.conf
+    exit 0
+end
 
 function pick_other
-    # first arg = current file, rest = candidates
+    # first argument = current file, the rest = candidates; returns a random different one
     set cur $argv[1]
     set list
     for f in $argv[2..-1]
@@ -25,12 +63,13 @@ function pick_other
     random choice $list
 end
 
-set images (find -L $dir -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \))
-set videos (find -L $dir -maxdepth 1 -type f \( -iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' \))
-
 switch "$argv[1]"
     case toggle
         if test "$mode" = static
+            test -n "$vid"; or begin
+                notify-send -t 2500 Wallpaper "No video found in $dir"
+                exit 0
+            end
             set mode animated
         else
             set mode static
@@ -38,12 +77,17 @@ switch "$argv[1]"
         echo $mode > $modefile
     case next
         if test "$mode" = static
-            test (count $images) -gt 0; and set img (pick_other $img $images)
-            echo $img > $imgfile
+            test (count $images) -gt 0; and set img (pick_other "$img" $images)
+            test -n "$img"; and echo $img > $imgfile
         else
-            test (count $videos) -gt 0; and set vid (pick_other $vid $videos)
+            test (count $videos) -gt 0; and set vid (pick_other "$vid" $videos)
             echo $vid > $vidfile
         end
+end
+
+if test "$mode" = static; and test -z "$img"
+    notify-send -t 3000 Wallpaper "Put images in $dir"
+    exit 0
 end
 
 set old (pgrep -x mpvpaper)
@@ -58,13 +102,15 @@ if test "$mode" = animated; and test "$argv[1]" = next; and test -n "$old"
     exit 0
 end
 
-# set static image (retry until hyprpaper is up, needed at boot)
-for i in (seq 20)
-    hyprctl hyprpaper wallpaper ",$img,cover" >/dev/null 2>&1; and break
-    sleep 0.5
+# Set the static image (retry until hyprpaper is up, needed right after login)
+if test -n "$img"
+    for i in (seq 20)
+        hyprctl hyprpaper wallpaper ",$img,cover" >/dev/null 2>&1; and break
+        sleep 0.5
+    end
 end
 
-# start new player first (with a control socket), then remove the old one
+# Start the new player first (with a control socket), then remove the old one
 if test "$mode" = animated
     for m in (hyprctl monitors -j | jq -r '.[].name')
         setsid mpvpaper -o "loop no-audio hwdec=auto panscan=1.0 input-ipc-server=/tmp/mpvpaper-$m-"(date +%s)".sock" $m $vid >/dev/null 2>&1 &
@@ -74,8 +120,11 @@ end
 test -n "$old"; and kill -9 $old
 test -n "$oldsocks"; and rm -f $oldsocks
 
-if test "$mode" = animated
-    notify-send -t 1500 Wallpaper "Animated: "(basename $vid)
-else
-    notify-send -t 1500 Wallpaper "Static: "(basename $img)
+# Only talk at login if the user changed something
+if test -n "$argv[1]"; and test "$argv[1]" != apply
+    if test "$mode" = animated
+        notify-send -t 1500 Wallpaper "Animated: "(basename $vid)
+    else
+        notify-send -t 1500 Wallpaper "Static: "(basename $img)
+    end
 end

@@ -1,4 +1,4 @@
-/* ~/.config/waybar/style.css - Minimalist Monochrome ASCII OLED */
+/* Waybar style: minimal black and white, text-only modules (no icons needed). */
 
 * {
     font-family:   "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;

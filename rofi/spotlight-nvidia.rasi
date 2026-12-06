@@ -1,4 +1,7 @@
-@import "/home/shadow_angel/.config/rofi/spotlight.rasi"
+/* Launcher with a green border and an "NVIDIA" label. Used by the launcher that runs
+   apps on the NVIDIA GPU (see hypr/local.example.lua). */
+
+@import "~/.config/rofi/spotlight.rasi"
 
 window {
     border-color: #76b900;

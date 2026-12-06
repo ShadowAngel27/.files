@@ -1,37 +1,4 @@
-[Added Associations]
-application/json=org.kde.kate.desktop;
-application/x-docbook+xml=org.kde.kate.desktop;
-application/x-yaml=org.kde.kate.desktop;
-text/markdown=org.kde.kate.desktop;
-text/plain=org.kde.kate.desktop;
-text/x-cmake=org.kde.kate.desktop;
-image/png=org.kde.gwenview.desktop;swappy.desktop;
-image/jpeg=org.kde.gwenview.desktop;
-application/x-zerosize=org.kde.kate.desktop;
-application/pdf=masterpdfeditor4.desktop;okularApplication_pdf.desktop;libreoffice-draw.desktop;firefox.desktop;
-application/vnd.oasis.opendocument.graphics=xarchiver.desktop;org.kde.ark.desktop;
-x-scheme-handler/tg=org.telegram.desktop.desktop;userapp-AyuGram Desktop-DZVHX3.desktop;
-x-scheme-handler/tonsite=org.telegram.desktop.desktop;userapp-AyuGram Desktop-Y1QHX3.desktop;
-
+# Default applications. Apps and xdg-mime rewrite this file, so install.sh only copies it
+# when you do not have one yet. Change defaults with: xdg-mime default <app>.desktop <mime-type>
 [Default Applications]
-application/json=org.kde.kate.desktop;
-application/x-docbook+xml=org.kde.kate.desktop;
-application/x-yaml=org.kde.kate.desktop;
-text/markdown=org.kde.kate.desktop;
-text/plain=org.kde.kate.desktop;
-text/x-cmake=org.kde.kate.desktop;
-x-scheme-handler/discord=vesktop.desktop
-x-scheme-handler/heroic=com.heroicgameslauncher.hgl.desktop
-x-scheme-handler/jetbrains=jetbrainsd.desktop
-x-scheme-handler/x-github-client=github-desktop.desktop
-x-scheme-handler/x-github-desktop-auth=github-desktop.desktop
-image/png=imv.desktop
-application/x-zerosize=org.kde.kate.desktop
-image/jpeg=imv.desktop
-image/gif=imv.desktop
-image/webp=imv.desktop
-image/bmp=imv.desktop
-image/tiff=imv.desktop
-x-scheme-handler/tg=userapp-AyuGram Desktop-DZVHX3.desktop
-x-scheme-handler/tonsite=userapp-AyuGram Desktop-Y1QHX3.desktop
 inode/directory=thunar.desktop

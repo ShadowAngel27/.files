@@ -1,3 +1,5 @@
+/* Clipboard history window (Super+Shift+V), fed by cliphist. Same look as spotlight.rasi. */
+
 * {
     font: "JetBrainsMono Nerd Font 12";
 

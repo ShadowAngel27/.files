@@ -1,9 +1,13 @@
+-- Window rules and permissions.
+
+-- Ignore "maximize" requests from apps (they would break the tiling layout)
 hl.window_rule({
     name           = "suppress-maximize-events",
     match          = { class = ".*" },
     suppress_event = "maximize",
 })
 
+-- The hyprland-run helper window appears in the bottom left corner
 hl.window_rule({
     name  = "move-hyprland-run",
     match = { class = "hyprland-run" },
@@ -11,11 +15,13 @@ hl.window_rule({
     float = true,
 })
 
+-- Small utility windows float instead of being tiled
 hl.window_rule({ name = "float-pavucontrol", match = { class = "^pavucontrol$"          }, float = true })
 hl.window_rule({ name = "float-blueman",     match = { class = "^blueman-manager$"      }, float = true })
 hl.window_rule({ name = "float-nm",          match = { class = "^nm-connection-editor$" }, float = true })
 
--- ── Permissions (screensharing / OBS / Vesktop) ──
+-- Permissions: only these programs may capture the screen or load plugins.
+-- Screen sharing goes through xdg-desktop-portal-hyprland.
 hl.config({ ecosystem = { enforce_permissions = true } })
 hl.permission("/usr/(bin|local/bin)/hyprlock",                         "screencopy", "allow")
 hl.permission("/usr/(bin|local/bin)/grim",                             "screencopy", "allow")
@@ -23,11 +29,13 @@ hl.permission("/usr/(bin|local/bin)/hyprpicker",                       "screenco
 hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
 hl.permission("/usr/(bin|local/bin)/hyprpm",                           "plugin",     "allow")
 
+-- Terminal: opaque while focused (1.0), a bit transparent without focus (0.85)
 hl.window_rule({
     name    = "alacritty-opacity",
     match   = { class = "^Alacritty$" },
     opacity = "1.0 0.85",
 })
 
+-- No animations for the wallpaper layers
 hl.layer_rule({ match = { namespace = "mpvpaper" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "hyprpaper" }, no_anim = true })

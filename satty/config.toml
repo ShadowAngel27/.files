@@ -1,3 +1,6 @@
+# satty: the screenshot editor opened by hypr/scripts/screenshot.fish.
+# Press Enter to copy the image to the clipboard (it is also saved to ~/Pictures/Screenshots).
+
 [general]
 early-exit = true
 copy-command = "wl-copy -t image/png"

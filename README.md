@@ -1,83 +1,193 @@
-# Config is still in work so its not recommended to use it for now
-# Hyprland Desktop Environment Configuration
+# Hyprland dotfiles
 
-Personal dotfiles and system configurations for a Hyprland-based desktop workflow on CachyOS.
+A dark, minimal [Hyprland](https://hypr.land) desktop for Arch based systems (made on CachyOS).
+Text-only Waybar, a Spotlight-style launcher, a battery-saving eco mode, wallpapers (also animated ones),
+a lock screen, screenshots with an editor and a Wi-Fi hotspot button. One installer sets everything up.
 
----
+![Desktop](assets/screenshots/desktop.png)
 
-## Configuration Overview
+<table>
+  <tr>
+    <td><img src="assets/screenshots/launcher.png" alt="Launcher"></td>
+    <td><img src="assets/screenshots/lockscreen.png" alt="Lock screen"></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/waybar.png" alt="Waybar"></td>
+    <td><img src="assets/screenshots/eco-mode.png" alt="Eco mode"></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/clipboard.png" alt="Clipboard history"></td>
+    <td><img src="assets/screenshots/power-menu.png" alt="Power menu"></td>
+  </tr>
+</table>
 
-This repository tracks core configurations for the Wayland window manager, terminal workspace, system bar, launcher, and system utilities:
+## Features
 
-* **Window Manager:** Hyprland (Lua configuration, keybindings, autostart, hyprlock)
-* **Status Bar:** Waybar (Custom layouts, custom scripts for CPU and package tracking)
-* **Application Launcher & Clipboard:** Rofi + Cliphist
-* **Notifications:** Mako
-* **On-Screen Display (OSD):** SwayOSD (Volume, brightness indicators)
-* **Terminal & Shell:** Alacritty + Fish Shell
-* **Screen Capture:** Satty
-* **System Tools & Theming:** GTK 3.0/4.0, Fontconfig, MangoHud, Goverlay, Btop, Micro editor
+- **Hyprland 0.57+ with the Lua config**, split into small files (`hypr/*.lua`) with comments.
+- **Waybar** with CPU, GPU (AMD and NVIDIA, hidden when you have none), memory, volume, microphone, brightness,
+  battery, network, updates, hotspot, screen recorder and a power menu.
+- **Eco mode** for laptops: on battery it switches to the power-saver profile, drops the screen to about 60 Hz,
+  turns off blur and animations, locks sooner and shows a static wallpaper. It switches back when you plug in.
+- **Wallpapers**: static images (hyprpaper) or animated videos (mpvpaper), switched with a key.
+- **Launcher, clipboard history and power menu** in rofi.
+- **Screenshots**: select an area, edit it in satty, it is saved and copied.
+- **Hotspot** button that uses NetworkManager (no sudo).
+- **Lock screen and idle handling** with hyprlock and hypridle.
+- **Theme**: GitHub dark colors, adw-gtk3-dark for GTK, Breeze dark colors for Qt, Starship prompt in fish.
+- **Works on one or two GPUs** and any number of monitors. Machine specific settings live in one file, `hypr/local.lua`.
 
----
+## Requirements
 
-## Directory Layout
+- **Hyprland 0.57 or newer.** Older versions use the old config format and will not load these files.
+- **Arch, CachyOS, EndeavourOS or another Arch based distro** for the automatic install.
+  On other distros the installer only links the config files; install the programs in
+  [`packages.txt`](packages.txt) yourself (names may differ).
+- A normal user with `sudo`. Do not run the installer as root.
 
-```text
-.config/
-├── hypr/          # Core Hyprland configuration, keybindings, autostart, hyprlock
-├── waybar/        # Waybar layout, CSS styling, and custom shell scripts
-├── rofi/          # Rofi themes and cliphist clipboard runner
-├── fish/          # Fish shell configs, aliases, and custom functions
-├── alacritty/     # Terminal emulator configuration
-├── mako/          # Desktop notification daemon rules
-├── swayosd/       # Volume and brightness OSD configuration
-├── satty/         # Screenshot annotation tool settings
-├── MangoHud/      # Hardware monitoring overlay configuration
-├── goverlay/      # MangoHud GUI preset settings
-├── micro/         # Micro text editor keybindings and settings
-├── gtk-3.0/       # GTK 3 theme and dark mode settings
-├── gtk-4.0/       # GTK 4 theme settings
-├── fontconfig/    # Font alias and rendering rules
-├── mimeapps.list  # Default file associations
-└── user-dirs.dirs # XDG directory mappings
+## Install
+
+```sh
+git clone https://github.com/ShadowAngel27/.dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
+./install.sh
 ```
 
+Do not clone it straight into `~/.config`: other programs keep data there, and this repository is public.
 
-## Prerequisites & Installation
-### 1. Install Base Packages
-#### On Arch Linux or CachyOS, ensure the necessary dependencies are installed:
-```bash
-sudo pacman -S --needed \
-    hyprland \
-    waybar \
-    rofi-wayland \
-    alacritty \
-    fish \
-    mako \
-    swayosd \
-    satty \
-    mangohud \
-    goverlay \
-    btop \
-    micro \
-    cliphist \
-    ttf-font-awesome
+The installer:
+
+1. installs the packages from `packages.txt` (pacman shows the list and asks first; AUR packages need paru or yay,
+   and the installer can set up paru for you),
+2. links the config files into `~/.config` (your old files are moved to `~/.config-backup-<date>`),
+3. creates `~/Pictures/Wallpapers`, `~/Pictures/Screenshots` and a starter `~/.config/hypr/local.lua`.
+
+Options:
+
+| Option | What it does |
+|---|---|
+| `./install.sh --dry-run` | Show what would happen, change nothing |
+| `./install.sh --no-packages` | Only link the config files |
+| `./install.sh --uninstall` | Remove the links and restore your old files |
+
+After the install:
+
+1. Put some wallpapers (images, and optionally videos) into `~/Pictures/Wallpapers`.
+2. Open `~/.config/hypr/local.lua` and set your keyboard layout, monitors and GPUs (see [Customize](#customize)).
+3. Log out and start the **Hyprland** session from your login manager.
+
+To update later: `cd ~/.dotfiles && git pull && ./install.sh --no-packages`.
+
+## Keybinds
+
+`Super` is the Windows / logo key.
+
+| Key | Action |
+|---|---|
+| `Super + Return` | Terminal |
+| `Super + Space` | Launcher |
+| `Super + B` | Browser |
+| `Super + E` | File manager (Thunar) |
+| `Super + Shift + E` | yazi in a terminal |
+| `Super + Shift + V` | Clipboard history |
+| `Super + Q` | Close window |
+| `Super + F` | Fullscreen |
+| `Super + V` | Toggle floating |
+| `Super + P` / `Super + J` | Pseudo-tile / toggle split direction |
+| `Super + L` | Lock screen |
+| `Super + M` | Power menu |
+| `Super + arrows` | Move focus |
+| `Super + Shift + arrows` | Move window |
+| `Super + 1`...`0` | Go to workspace 1...10 |
+| `Super + Shift + 1`...`0` | Move window to workspace 1...10 |
+| `Super + S` / `Super + Shift + S` | Show scratchpad / move window to it |
+| `Alt + Tab` | Cycle windows |
+| `Super + Mouse wheel` | Next / previous workspace |
+| `Super + left button` / `right button` | Drag / resize a window |
+| `Super + Shift + W` | Next wallpaper |
+| `Super + Alt + W` | Switch between static and animated wallpaper |
+| `Super + Alt + S` | Screenshot of an area (opens the editor) |
+| `Super + Alt + Shift + S` | Screenshot of the focused monitor |
+| `Print` / `Shift + Print` | Same two screenshots, if your keyboard has the key |
+| Volume, brightness, mic and media keys | Work as expected; volume and brightness show an on-screen display |
+
+Waybar: click the mic to mute it, scroll on it to change the volume, right click opens the input settings.
+
+## Customize
+
+### Machine specific settings: `~/.config/hypr/local.lua`
+
+This file is created by the installer from [`hypr/local.example.lua`](hypr/local.example.lua) and is ignored by git.
+Everything in it is commented out; uncomment what you need:
+
+- **Keyboard layout**: `KB_LAYOUT = "de"` (default is `us`)
+- **Monitors**: resolution, refresh rate, position and scale. List them with `hyprctl monitors`.
+- **Two GPUs**: which GPU draws the desktop, and a launcher that runs apps on the NVIDIA GPU.
+- **NVIDIA tweaks** such as the cursor fix.
+- **Extra programs** to start with the session.
+
+Check for mistakes after every change with `hyprctl configerrors`.
+
+### Apps used by the keybinds
+
+The terminal, browser and file manager are three variables at the top of
+[`hypr/keybinds.lua`](hypr/keybinds.lua). Change them there.
+
+### Wallpapers
+
+Put images (`jpg`, `png`, `webp`) and videos (`mp4`, `mkv`, `webm`) in `~/Pictures/Wallpapers`.
+The choice is remembered in `~/.local/state/hypr/`. Eco mode always uses a static image.
+
+### Hotspot
+
+Click the hotspot button in Waybar. The name and password are read from `~/.config/waybar/hotspot.conf`:
+
 ```
-### 2. Apply Configuration
-#### To clone and use these configurations directly in your home directory:
-```bash
-cd ~
-git clone https://github.com/ShadowAngel27/hyprland-config.git ~/.config
+SSID=MyHotspot
+PASSWORD=at-least-8-characters
 ```
-If you already have existing configs, back them up before cloning:
-```bash
-mv ~/.config ~/.config.bak
-git clone https://github.com/ShadowAngel27/hyprland-config.git ~/.config
-```
+
+If the file does not exist, a random password is created and shown once in a notification.
+The hotspot never starts by itself. With a single Wi-Fi card your computer is disconnected from Wi-Fi
+while the hotspot is on, so share an internet connection that comes from a cable.
+
+### Look
+
+GTK theme, icons, fonts and cursor are set with `nwg-look`. Qt apps follow `hypr/hyprqt6engine.conf`.
+The prompt is configured in `starship.toml`, the terminal in `alacritty/`, colors of the launcher in `rofi/spotlight.rasi`.
+
+The GTK icon theme is [YAMIS](https://bitbucket.org/dirn-typo/yet-another-monochrome-icon-set). It is not in the
+official repositories, so install it by hand (or from the AUR) or pick another icon theme in `nwg-look`.
+Without an icon theme GTK apps show missing icons.
+
+## What is inside
+
+| Folder or file | What it is |
+|---|---|
+| `hypr/` | Hyprland config (`hyprland.lua` loads the other files), hypridle, hyprlock, and `scripts/` |
+| `hypr/scripts/` | Wallpaper, power mode, screenshot and XWayland helpers (fish) |
+| `waybar/` | Bar layout, style and the scripts behind the modules |
+| `rofi/` | Launcher, clipboard and power menu themes |
+| `alacritty/`, `fish/`, `starship.toml` | Terminal, shell and prompt |
+| `gtk-3.0/`, `gtk-4.0/`, `xsettingsd/`, `nwg-look/`, `fontconfig/` | GTK, cursor and font settings |
+| `swayosd/`, `satty/` | On-screen display and screenshot editor |
+| `btop/`, `fastfetch/`, `micro/` | System monitor, system info and text editor |
+| `packages.txt`, `install.sh` | Package list and installer |
+| `docs/` | Notes for system level setup (login screen, hibernate) |
+
+## Troubleshooting
+
+- **Hyprland shows an error bar or settings do not apply**: run `hyprctl configerrors`.
+- **Black screen instead of a wallpaper**: `~/Pictures/Wallpapers` is empty, or hyprpaper is not installed.
+- **Missing icons in GTK apps**: install an icon theme and select it in `nwg-look` (see [Look](#look)).
+- **GTK text is too big or too small**: `gtk-3.0/settings.ini` contains `gtk-xft-dpi=117964`, tuned for the
+  author's laptop screen. Delete that line, or set the value with `nwg-look`.
+- **Cursor invisible or flickering on NVIDIA**: uncomment the `no_hardware_cursors` line in `~/.config/hypr/local.lua`.
+- **No Waybar module for brightness or battery**: the module hides itself on computers without a backlight or battery.
+- **Hibernate, login screen scaling and other system level problems**: see [`docs/system-notes.md`](docs/system-notes.md).
+
+This setup was built and tested on one laptop (CachyOS, AMD + NVIDIA). Problems on other hardware are expected, and
+issues and pull requests are welcome.
+
 ## License
-This repository is shared under the MIT License. Feel free to clone, modify, and adapt for your own setup.
 
-
-
-
-
+[MIT](LICENSE). Use it, change it, share it.

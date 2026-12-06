@@ -1,0 +1,82 @@
+# Packages for these dotfiles (Arch names). install.sh reads this file.
+#
+# - One package per line, "#" starts a comment.
+# - "a|b" means: use a if it exists, otherwise b.
+# - Packages that are not in the official repositories are installed from the
+#   AUR with paru or yay (install.sh can set up paru for you).
+# - [core] is always installed, the other sections are optional (install.sh asks).
+
+[core]
+# Desktop
+hyprland
+hyprlock
+hypridle
+hyprpaper
+hyprpolkitagent
+hyprqt6engine
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xorg-xwayland
+xorg-xrandr
+waybar
+rofi
+swaync
+swayosd
+mpvpaper
+
+# Terminal and shell
+alacritty
+fish
+starship
+fastfetch
+btop
+micro
+
+# Files
+thunar
+gvfs
+
+# Screenshots, recording, clipboard
+grim
+slurp
+satty
+wf-recorder
+wl-clipboard
+cliphist
+
+# Audio, network, power, brightness
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+playerctl
+networkmanager
+network-manager-applet
+power-profiles-daemon
+brightnessctl
+
+# Helpers used by the scripts
+jq
+socat
+libnotify
+pacman-contrib
+
+# Look: themes, cursors and fonts
+adw-gtk-theme
+capitaine-cursors
+nwg-look
+xsettingsd
+breeze
+breeze-icons
+noto-fonts
+ttf-jetbrains-mono-nerd
+
+[nvidia]
+# For laptops with an NVIDIA GPU next to an AMD/Intel one (prime-run).
+# The NVIDIA driver itself depends on your kernel: install it for your distro first.
+nvidia-prime
+
+[extras]
+# Apps used by the default keybinds
+firefox
+yazi

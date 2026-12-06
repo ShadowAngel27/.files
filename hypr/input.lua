@@ -1,19 +1,25 @@
+-- Keyboard, mouse and touchpad.
+
 hl.config({
     input = {
-        kb_layout    = "pl",
+        -- Keyboard layout. Set KB_LAYOUT in local.lua (for example "pl" or "de") to change it.
+        kb_layout    = rawget(_G, "KB_LAYOUT") or "us",
         kb_variant   = "",
         kb_model     = "",
         kb_options   = "",
         kb_rules     = "",
-        follow_mouse = 1,
-        sensitivity  = 0,
-        force_no_accel = true,--!!!!!!!!
+
+        follow_mouse = 1,       -- focus follows the mouse
+        sensitivity  = 0,       -- -1.0 .. 1.0, 0 = no change
+        force_no_accel = true,  -- flat pointer speed (no acceleration); set to false to get it back
+
         touchpad = {
             natural_scroll = true,
         },
     },
 })
 
+-- Three finger swipe left/right switches workspace
 hl.gesture({
     fingers   = 3,
     direction = "horizontal",

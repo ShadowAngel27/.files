@@ -1,3 +1,7 @@
+/* Application launcher (Super+Space): a centered search box with the app list below.
+   Colors are defined at the top, change them there. spotlight-amd.rasi and spotlight-nvidia.rasi
+   import this file and only add a colored border and a GPU label (for dual GPU laptops). */
+
 * {
     font: "JetBrainsMono Nerd Font 12";
 
