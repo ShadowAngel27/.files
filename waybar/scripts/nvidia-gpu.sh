@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Waybar module: NVIDIA GPU usage, temperature and VRAM. Hidden when there is no NVIDIA GPU.
+# Waybar module: NVIDIA GPU usage, temperature and VRAM in use. Hidden when there is no NVIDIA GPU.
+# The text shows: usage, temperature and used VRAM in GB. The tooltip has the total VRAM and the percentage.
+# The color turns to warning at 75 degrees or 85% VRAM and to critical at 90 degrees or 95% VRAM.
 
 # Find the NVIDIA GPU on the PCI bus (vendor 0x10de, display class 0x03xxxx)
 dev=""
@@ -30,6 +32,8 @@ IFS=, read -r usage temp vram_used vram_total name < <(
     nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,name \
                --format=csv,noheader,nounits 2>/dev/null | sed 's/, */,/g'
 )
+usage="${usage%%.*}"
+temp="${temp%%.*}"
 if [[ -z "$usage" ]]; then
     printf '{"text":"NV N/A","tooltip":"nvidia-smi failed","class":"normal"}\n'
     exit 0
@@ -44,6 +48,14 @@ fi
 
 vram_used_g=$(awk -v v="$vram_used" 'BEGIN {printf "%.1f", v / 1024}')
 vram_total_g=$(awk -v v="$vram_total" 'BEGIN {printf "%.1f", v / 1024}')
+vram_pct=$(awk -v u="$vram_used" -v t="$vram_total" 'BEGIN {if (t > 0) printf "%d", 100 * u / t; else print 0}')
 
-printf '{"text":"NV %s%% %s°","tooltip":"%s | Usage: %s%% | Temp: %s°C | VRAM: %s/%sG","class":"%s"}\n' \
-    "$usage" "$temp" "$name" "$usage" "$temp" "$vram_used_g" "$vram_total_g" "$class"
+# A full VRAM raises the warning level too
+if [[ "$vram_pct" -ge 95 ]]; then
+    class="critical"
+elif [[ "$vram_pct" -ge 85 && "$class" == "normal" ]]; then
+    class="warning"
+fi
+
+printf '{"text":"NV %s%% %s° %sG","tooltip":"%s | Usage: %s%% | Temp: %s°C | VRAM: %s / %s G (%s%%)","class":"%s"}\n' \
+    "$usage" "$temp" "$vram_used_g" "$name" "$usage" "$temp" "$vram_used_g" "$vram_total_g" "$vram_pct" "$class"

@@ -1,11 +1,11 @@
 # satty: the screenshot editor opened by hypr/scripts/screenshot.fish.
-# Press Enter to copy the image to the clipboard (it is also saved to ~/Pictures/Screenshots).
+# Enter copies the edited image to the clipboard and closes the editor.
+# Nothing is saved automatically: press Ctrl+S (or the save button) to save it.
 
 [general]
 early-exit = true
 copy-command = "wl-copy -t image/png"
 initial-tool = "pointer"
-corner-roundness = 4
 default-hide-toolbars = false
 disable-notifications = true
 fullscreen = true
@@ -24,9 +24,5 @@ palette = [
     "#666666",
 ]
 
-custom = [
-    { key = "1", color = "#e0e0e0" },
-    { key = "2", color = "#f87171" },
-    { key = "3", color = "#facc15" },
-    { key = "4", color = "#4ade80" },
-]
+# Extra colors, shown after the palette above
+custom = ["#e0e0e0", "#f87171", "#facc15", "#4ade80"]

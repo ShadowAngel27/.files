@@ -22,7 +22,9 @@ hl.bind("SUPER + SHIFT + V",     hl.dsp.exec_cmd("bash -c 'cliphist list | rofi 
 hl.bind("SUPER + SHIFT + W",     hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.fish next"))
 hl.bind("SUPER + ALT + W",       hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.fish toggle"))   -- static <-> animated
 
--- ── Screenshots (region is edited in satty, files go to ~/Pictures/Screenshots) ─
+-- ── Screenshots ──────────────────────────────────────────────────────────────
+-- Alt+S: select an area, it is copied at once and opens in the satty editor (no automatic save).
+-- Alt+Shift+S: focused monitor, copied and saved to ~/Pictures/Screenshots without an editor.
 hl.bind("SUPER + ALT + S",           hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.fish region"))
 hl.bind("SUPER + ALT + SHIFT + S",   hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.fish screen"))
 hl.bind("PRINT",                     hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.fish region"))

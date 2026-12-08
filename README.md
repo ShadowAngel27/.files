@@ -1,4 +1,4 @@
-# .files: Hyprland dotfiles
+# Hyprland dotfiles
 
 A dark, minimal [Hyprland](https://hypr.land) desktop for Arch based systems (made on CachyOS).
 Text-only Waybar, a Spotlight-style launcher, a battery-saving eco mode, wallpapers (also animated ones),
@@ -6,20 +6,23 @@ a lock screen, screenshots with an editor and a Wi-Fi hotspot button. One instal
 
 ![Desktop](assets/screenshots/desktop.png)
 
+The bar (left half, then right half):
+
+![Waybar, left half](assets/screenshots/waybar-left.png)
+![Waybar, right half](assets/screenshots/waybar-right.png)
+
 <table>
   <tr>
-    <td><img src="assets/screenshots/launcher.png" alt="Launcher"></td>
-    <td><img src="assets/screenshots/lockscreen.png" alt="Lock screen"></td>
+    <td align="center" valign="top"><img src="assets/screenshots/launcher-amd.png" alt="Launcher on the AMD GPU"><br><sub>Launcher (apps run on the AMD GPU)</sub></td>
+    <td align="center" valign="top"><img src="assets/screenshots/launcher-nvidia.png" alt="Launcher on the NVIDIA GPU"><br><sub>Launcher for the NVIDIA GPU (dual GPU laptops)</sub></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/waybar.png" alt="Waybar"></td>
-    <td><img src="assets/screenshots/eco-mode.png" alt="Eco mode"></td>
-  </tr>
-  <tr>
-    <td><img src="assets/screenshots/clipboard.png" alt="Clipboard history"></td>
-    <td><img src="assets/screenshots/power-menu.png" alt="Power menu"></td>
+    <td align="center" valign="top"><img src="assets/screenshots/clipboard.png" alt="Clipboard history"><br><sub>Clipboard history</sub></td>
+    <td align="center" valign="top"><img src="assets/screenshots/power-menu.png" alt="Power menu"><br><sub>Power menu</sub></td>
   </tr>
 </table>
+
+![Lock screen](assets/screenshots/lockscreen.png)
 
 ## Features
 
@@ -30,7 +33,7 @@ a lock screen, screenshots with an editor and a Wi-Fi hotspot button. One instal
   turns off blur and animations, locks sooner and shows a static wallpaper. It switches back when you plug in.
 - **Wallpapers**: static images (hyprpaper) or animated videos (mpvpaper), switched with a key.
 - **Launcher, clipboard history and power menu** in rofi.
-- **Screenshots**: select an area, edit it in satty, it is saved and copied.
+- **Screenshots**: select an area (copied right away, then edit it in satty) or capture the focused monitor (copied and saved).
 - **Hotspot** button that uses NetworkManager (no sudo).
 - **Lock screen and idle handling** with hyprlock and hypridle.
 - **Theme**: GitHub dark colors, adw-gtk3-dark for GTK, Breeze dark colors for Qt, Starship prompt in fish.
@@ -47,8 +50,8 @@ a lock screen, screenshots with an editor and a Wi-Fi hotspot button. One instal
 ## Install
 
 ```sh
-git clone https://github.com/ShadowAngel27/.files.git ~/.files
-cd ~/.files
+git clone https://github.com/ShadowAngel27/.dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 ./install.sh
 ```
 
@@ -75,7 +78,7 @@ After the install:
 2. Open `~/.config/hypr/local.lua` and set your keyboard layout, monitors and GPUs (see [Customize](#customize)).
 3. Log out and start the **Hyprland** session from your login manager.
 
-To update later: `cd ~/.files && git pull && ./install.sh --no-packages`.
+To update later: `cd ~/.dotfiles && git pull && ./install.sh --no-packages`.
 
 ## Keybinds
 
@@ -105,8 +108,8 @@ To update later: `cd ~/.files && git pull && ./install.sh --no-packages`.
 | `Super + left button` / `right button` | Drag / resize a window |
 | `Super + Shift + W` | Next wallpaper |
 | `Super + Alt + W` | Switch between static and animated wallpaper |
-| `Super + Alt + S` | Screenshot of an area (opens the editor) |
-| `Super + Alt + Shift + S` | Screenshot of the focused monitor |
+| `Super + Alt + S` | Screenshot of an area: copied to the clipboard at once, then opens the editor (nothing is saved unless you press `Ctrl+S`) |
+| `Super + Alt + Shift + S` | Screenshot of the focused monitor: copied to the clipboard and saved automatically, no editor |
 | `Print` / `Shift + Print` | Same two screenshots, if your keyboard has the key |
 | Volume, brightness, mic and media keys | Work as expected; volume and brightness show an on-screen display |
 
@@ -131,6 +134,12 @@ Check for mistakes after every change with `hyprctl configerrors`.
 
 The terminal, browser and file manager are three variables at the top of
 [`hypr/keybinds.lua`](hypr/keybinds.lua). Change them there.
+
+### Clipboard history
+
+Only the last 100 entries are kept, and anything bigger than 5 MiB (large images) is not stored.
+Change the two numbers at the top of [`hypr/scripts/clipboard-store.sh`](hypr/scripts/clipboard-store.sh).
+Clear the whole history with `cliphist wipe`. Note that everything you copy is stored, passwords included.
 
 ### Wallpapers
 
@@ -172,7 +181,7 @@ Without an icon theme GTK apps show missing icons.
 | `swayosd/`, `satty/` | On-screen display and screenshot editor |
 | `btop/`, `fastfetch/`, `micro/` | System monitor, system info and text editor |
 | `packages.txt`, `install.sh` | Package list and installer |
-| `docs/` | Notes for system level setup (login screen, hibernate) |
+| `docs/` | Notes for system level setup (login screen, hibernate) and how the screenshots were made |
 
 ## Troubleshooting
 
@@ -181,6 +190,15 @@ Without an icon theme GTK apps show missing icons.
 - **Missing icons in GTK apps**: install an icon theme and select it in `nwg-look` (see [Look](#look)).
 - **GTK text is too big or too small**: `gtk-3.0/settings.ini` contains `gtk-xft-dpi=117964`, tuned for the
   author's laptop screen. Delete that line, or set the value with `nwg-look`.
+- **Hotspot: devices connect but get no IP address (169.254.x.x) or no internet**: a firewall blocks the hotspot.
+  With `ufw`, allow DHCP, DNS and forwarding for your Wi-Fi interface (`wlan0` below) and the interface that has the
+  internet (`enp3s0` below). Names come from `nmcli device status`:
+
+  ```sh
+  sudo ufw allow in on wlan0 to any port 67 proto udp
+  sudo ufw allow in on wlan0 to any port 53
+  sudo ufw route allow in on wlan0 out on enp3s0
+  ```
 - **Cursor invisible or flickering on NVIDIA**: uncomment the `no_hardware_cursors` line in `~/.config/hypr/local.lua`.
 - **No Waybar module for brightness or battery**: the module hides itself on computers without a backlight or battery.
 - **Hibernate, login screen scaling and other system level problems**: see [`docs/system-notes.md`](docs/system-notes.md).

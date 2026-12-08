@@ -4,10 +4,10 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 26,
-    "margin-top": 4,
-    "margin-left": 8,
-    "margin-right": 8,
+    "height": 30,       // includes the 2px border on top and bottom
+    "margin-top": 5,    // same gap as gaps_out in hypr/looks.lua
+    "margin-left": 5,
+    "margin-right": 5,
     "spacing": 0,
 
     // ── Layout: which modules appear where ────────────────────────────────────
@@ -104,8 +104,8 @@
         "interval": 3,
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
         "on-click-right": "pavucontrol -t 4",
-        "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 2%+",
-        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%-"
+        "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 1%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 1%-"
     },
 
     // ── RIGHT: POWER INFO ─────────────────────────────────────────────────────

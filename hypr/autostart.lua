@@ -32,11 +32,14 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/xwayland-primary.fish &")
     hl.exec_cmd("~/.config/hypr/scripts/xwayland-watch.fish &")
 
-    -- Bar, clipboard history (viewed with the clipboard keybind) and network tray icon
+    -- Bar and network tray icon
     hl.exec_cmd("waybar &")
-    hl.exec_cmd("wl-paste --type text  --watch cliphist store &")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store &")
     hl.exec_cmd("nm-applet &")
+
+    -- Clipboard history (shown with the clipboard keybind). clipboard-store.sh keeps it
+    -- small: only the last 100 entries, and nothing bigger than 5 MiB.
+    hl.exec_cmd("wl-paste --type text  --watch ~/.config/hypr/scripts/clipboard-store.sh &")
+    hl.exec_cmd("wl-paste --type image --watch ~/.config/hypr/scripts/clipboard-store.sh &")
 
     hl.exec_cmd("hyprctl setcursor capitaine-cursors 24")
 end)
