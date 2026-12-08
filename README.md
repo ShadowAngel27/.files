@@ -181,7 +181,7 @@ Without an icon theme GTK apps show missing icons.
 | `swayosd/`, `satty/` | On-screen display and screenshot editor |
 | `btop/`, `fastfetch/`, `micro/` | System monitor, system info and text editor |
 | `packages.txt`, `install.sh` | Package list and installer |
-| `docs/` | Notes for system level setup (login screen, hibernate) and how the screenshots were made |
+| `docs/` | Notes for system level setup (login screen, hibernate) |
 
 ## Troubleshooting
 
