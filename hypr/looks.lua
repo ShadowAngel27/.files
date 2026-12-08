@@ -1,13 +1,12 @@
+-- Look and feel: gaps, borders, rounding, blur, shadows and animations.
+
 hl.config({
-    cursor = {
-        no_hardware_cursors = true,
-    },
     general = {
-        
-        gaps_in  = 5,
-        gaps_out = 5,
+        gaps_in  = 5,       -- gap between windows
+        gaps_out = 5,       -- gap between windows and screen edge
         border_size = 2,
 
+        -- Border colors: gradient for the focused window, flat for the others
         col = {
             active_border   = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
@@ -15,14 +14,14 @@ hl.config({
 
         resize_on_border = false,
         allow_tearing    = false,
-        layout           = "dwindle",
+        layout           = "dwindle",   -- tiling layout: each new window splits the focused one
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 10,   -- corner radius in pixels
         rounding_power = 2,
         active_opacity   = 1.0,
-        inactive_opacity = 0.9,
+        inactive_opacity = 0.9,   -- windows without focus are slightly see-through
 
         shadow = {
             enabled      = true,
@@ -31,6 +30,7 @@ hl.config({
             color        = 0xee1a1a1a,
         },
 
+        -- Blur behind transparent windows (eco mode switches it off to save battery)
         blur = {
             enabled  = true,
             size     = 6,
@@ -42,6 +42,7 @@ hl.config({
     animations = { enabled = true },
 })
 
+-- Animation curves (how fast an animation starts and ends)
 hl.curve("easeOutQuint",   { type = "bezier", points = { { 0.23, 1 },    { 0.32, 1 }    } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 }    } })
 hl.curve("linear",         { type = "bezier", points = { { 0, 0 },       { 1, 1 }       } })
@@ -49,6 +50,7 @@ hl.curve("almostLinear",   { type = "bezier", points = { { 0.5, 0.5 },   { 0.75,
 hl.curve("quick",          { type = "bezier", points = { { 0.15, 0 },    { 0.1, 1 }     } })
 hl.curve("easy",           { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
 
+-- Animations. speed is in 100 ms units, bezier/spring pick one of the curves above.
 hl.animation({ leaf = "global",        enabled = true, speed = 10,   bezier = "default"       })
 hl.animation({ leaf = "border",        enabled = true, speed = 5.39, bezier = "easeOutQuint"  })
 hl.animation({ leaf = "windows",       enabled = true, speed = 4.79, spring = "easy"          })
@@ -67,9 +69,10 @@ hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 1.21, bezier = "a
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear",  style = "fade" })
 hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "quick"         })
 
+-- Layout and misc settings
 hl.config({
     dwindle = {
-        preserve_split = true,
+        preserve_split = true,   -- keep the split direction when windows are closed
     },
     master = {
         new_status = "master",
@@ -78,14 +81,14 @@ hl.config({
         fullscreen_on_one_column = true,
     },
     misc = {
-        force_default_wallpaper = 0,
-        disable_hyprland_logo   = true,
+        force_default_wallpaper = 0,      -- no built-in anime wallpaper
+        disable_hyprland_logo   = true,   -- hyprpaper / mpvpaper draw the wallpaper
     },
     render = {
         new_render_scheduling = false,
-        direct_scanout = false,
+        direct_scanout = false,   -- fullscreen apps are still composited (avoids glitches with some GPUs)
     },
     cursor = {
-        inactive_timeout = 5, -- Cursor hides after 5 seconds of inactivity.
+        inactive_timeout = 5,   -- hide the cursor after 5 seconds without movement
     },
 })

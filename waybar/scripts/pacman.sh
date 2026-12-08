@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# ~/.config/waybar/scripts/pacman.sh
-# Shows pending update count (official + AUR). Click to run update in terminal.
-# Requires: pacman-contrib (for checkupdates), paru (for AUR)
-official=$(checkupdates 2>/dev/null | wc -l)
-aur=$(paru -Qua 2>/dev/null | wc -l)
+# Waybar module: number of pending updates (official + AUR).
+# Needs pacman-contrib (checkupdates); AUR updates are counted when paru is installed.
+official=0
+aur=0
+command -v checkupdates &>/dev/null && official=$(checkupdates 2>/dev/null | wc -l)
+command -v paru &>/dev/null && aur=$(paru -Qua 2>/dev/null | wc -l)
 count=$((official + aur))
 
 if [[ "$count" -eq 0 ]]; then

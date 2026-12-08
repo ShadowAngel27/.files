@@ -1,13 +1,17 @@
-hl.env("XCURSOR_SIZE",                        "24")
-hl.env("HYPRCURSOR_SIZE",                     "24")
-hl.env("GDK_BACKEND",                         "wayland,x11,*")
-hl.env("QT_QPA_PLATFORM",                     "wayland;xcb")
+-- Environment variables for every program started by Hyprland.
+-- GPU related variables are not set here, see local.example.lua.
+
+-- Cursor theme and size (package: capitaine-cursors)
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "capitaine-cursors")
+hl.env("HYPRCURSOR_THEME", "capitaine-cursors")
+
+-- Prefer Wayland, fall back to X11 when an app does not support it
+hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
-hl.env("SDL_VIDEODRIVER",                     "wayland")
--- hl.env("GBM_BACKEND",                         "nvidia-drm")
--- hl.env("__GLX_VENDOR_LIBRARY_NAME",           "nvidia")
--- hl.env("LIBVA_DRIVER_NAME",                   "nvidia")
-hl.env("XCURSOR_THEME",                       "capitaine-cursors")
-hl.env("HYPRCURSOR_THEME",                    "capitaine-cursors")
+hl.env("SDL_VIDEODRIVER", "wayland")
+
+-- Qt theme engine, configured in hypr/hyprqt6engine.conf (package: hyprqt6engine)
 hl.env("QT_QPA_PLATFORMTHEME", "hyprqt6engine")
-hl.env("AQ_DRM_DEVICES", os.getenv("HOME") .. "/.config/hypr/amd-card:" .. os.getenv("HOME") .. "/.config/hypr/nvidia-card")

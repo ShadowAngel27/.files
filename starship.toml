@@ -1,0 +1,164 @@
+add_newline = true
+scan_timeout = 20
+command_timeout = 500
+palette = "gh"
+
+format = "$os$username$hostname$directory${custom.dir_end}$git_branch$git_status$git_state$python$nodejs$rust$golang$lua$docker_context$package$shlvl$sudo$cmd_duration$jobs$status$git_metrics$line_break$character"
+right_format = "$memory_usage$battery$time"
+
+[palettes.gh]
+gh_text = "#e6edf3"
+gh_dark = "#010409"
+gh_gray = "#30363d"
+gh_blue = "#1f6feb"
+gh_purple = "#8957e5"
+gh_green = "#238636"
+gh_orange = "#9e6a03"
+gh_yellow = "#d29922"
+gh_red = "#da3633"
+gh_cyan = "#39c5cf"
+
+[os]
+disabled = false
+format = "[ $symbol]($style)"
+style = "fg:gh_text bg:gh_gray"
+
+[os.symbols]
+CachyOS = "󰣇"
+Arch = "󰣇"
+
+[username]
+show_always = true
+style_user = "fg:gh_text bg:gh_gray"
+style_root = "bold fg:gh_text bg:gh_red"
+format = "[ $user]($style)"
+
+[hostname]
+ssh_only = true
+style = "fg:gh_text bg:gh_gray"
+format = "[@$hostname]($style)"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+truncation_symbol = "…/"
+read_only = " 󰌾"
+style = "bold fg:gh_text bg:gh_blue"
+format = "[](fg:gh_gray bg:gh_blue)[ $path$read_only ]($style)"
+
+[git_branch]
+symbol = " "
+style = "fg:gh_text bg:gh_purple"
+format = "[](fg:gh_blue bg:gh_purple)[ $symbol$branch(:$remote_branch)]($style)"
+
+[git_status]
+ignore_submodules = true
+style = "bold fg:#e3b341 bg:gh_purple"
+format = "([ $all_status$ahead_behind]($style))[ ](bg:gh_purple)[](fg:gh_purple) "
+
+[python]
+symbol = ""
+style = "fg:gh_text bg:gh_green"
+format = "[ $symbol $version ]($style)[](fg:gh_green) "
+
+[nodejs]
+symbol = ""
+style = "fg:gh_text bg:gh_green"
+format = "[ $symbol $version ]($style)[](fg:gh_green) "
+
+[rust]
+symbol = "󱘗"
+style = "fg:gh_text bg:gh_green"
+format = "[ $symbol $version ]($style)[](fg:gh_green) "
+
+[golang]
+symbol = ""
+style = "fg:gh_text bg:gh_green"
+format = "[ $symbol $version ]($style)[](fg:gh_green) "
+
+[lua]
+symbol = "󰢱"
+style = "fg:gh_text bg:gh_green"
+format = "[ $symbol $version ]($style)[](fg:gh_green) "
+
+[docker_context]
+symbol = ""
+style = "fg:gh_text bg:gh_gray"
+format = "[ $symbol $context ]($style)[](fg:gh_gray) "
+
+[package]
+symbol = "󰏗"
+style = "fg:gh_text bg:gh_gray"
+format = "[ $symbol $version ]($style)[](fg:gh_gray) "
+
+[shlvl]
+disabled = false
+threshold = 2
+symbol = ""
+style = "bold fg:gh_dark bg:gh_cyan"
+format = "[ $symbol $shlvl ]($style)[](fg:gh_cyan) "
+
+[sudo]
+disabled = false
+symbol = ""
+style = "bold fg:gh_text bg:gh_red"
+format = "[ $symbol sudo ]($style)[](fg:gh_red) "
+
+[cmd_duration]
+min_time = 1000
+style = "fg:gh_text bg:gh_orange"
+format = "[ 󰔛 $duration ]($style)[](fg:gh_orange) "
+
+[jobs]
+symbol = "✦"
+style = "bold fg:gh_dark bg:gh_cyan"
+format = "[ $symbol $number ]($style)[](fg:gh_cyan) "
+
+[status]
+disabled = false
+symbol = "✘"
+style = "bold fg:gh_text bg:gh_red"
+format = "[ $symbol $status( $common_meaning)( $signal_name) ]($style)[](fg:gh_red) "
+
+[character]
+success_symbol = "[❯](bold #3fb950)"
+error_symbol = "[❯](bold #ff7b72)"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "#6e7681"
+format = "[$time]($style)"
+
+[battery]
+full_symbol = "󰁹"
+charging_symbol = "󰂄"
+discharging_symbol = "󰂃"
+empty_symbol = "󰂎"
+format = "[$symbol$percentage]($style) "
+
+[[battery.display]]
+threshold = 30
+style = "bold #ff7b72"
+
+[git_metrics]
+disabled = false
+added_style = "bold #3fb950"
+deleted_style = "bold #ff7b72"
+format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
+
+[git_state]
+style = "bold fg:gh_text bg:gh_orange"
+format = "[ $state( $progress_current/$progress_total) ]($style)[](fg:gh_orange) "
+
+[memory_usage]
+disabled = false
+threshold = 75
+symbol = "󰍛"
+style = "bold #d29922"
+format = "[$symbol $ram_pct]($style) "
+
+[custom.dir_end]
+when = "! git rev-parse --is-inside-work-tree >/dev/null 2>&1"
+command = "echo x"
+format = "[](fg:gh_blue) "

@@ -1,0 +1,325 @@
+#!/usr/bin/env bash
+# Installer for these dotfiles.
+#
+# What it does:
+#   1. (Arch based systems) installs the packages from packages.txt
+#   2. links every config file from this repository into ~/.config
+#      (existing files are moved to a backup folder first)
+#   3. creates the folders the config expects and a starter hypr/local.lua
+#
+# Usage: ./install.sh [--dry-run] [--no-packages] [--uninstall] [--help]
+#   --dry-run      show what would happen, change nothing
+#   --no-packages  only link the config files
+#   --uninstall    remove the links and restore the newest backup
+#
+# Config files are linked one by one (not whole folders), so files the system
+# creates at runtime (hypr/local.lua, hypr/hyprpaper.conf, fish_variables, ...)
+# stay in ~/.config and never end up in this repository.
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+BACKUP="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
+OS_RELEASE="${OS_RELEASE:-/etc/os-release}"
+
+# Folders (and single files) of this repository that belong in ~/.config
+DIRS=(alacritty btop fastfetch fish fontconfig gtk-3.0 gtk-4.0 hypr micro nwg-look rofi satty swayosd waybar xsettingsd)
+FILES=(starship.toml)
+# Copied only when missing, because apps rewrite them
+COPY_ONCE=(mimeapps.list)
+
+DRY_RUN=0
+DO_PACKAGES=1
+UNINSTALL=0
+BACKED_UP=0
+
+say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# Run a command, or only print it with --dry-run
+run() {
+    if (( DRY_RUN )); then
+        printf '  [dry-run] %s\n' "$*"
+    else
+        "$@"
+    fi
+}
+
+# Ask a yes/no question (default no). Without a terminal the answer is no.
+ask() {
+    local answer
+    [[ -t 0 ]] || return 1
+    read -r -p "$1 [y/N] " answer
+    [[ "$answer" =~ ^[Yy]$ ]]
+}
+
+usage() {
+    sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+}
+
+is_arch_based() {
+    [[ -r "$OS_RELEASE" ]] || return 1
+    # shellcheck disable=SC1090
+    ( . "$OS_RELEASE"; [[ "${ID:-}" == "arch" || "${ID_LIKE:-}" == *arch* ]] )
+}
+
+# List the files of this repository that should be linked (paths relative to the repo)
+list_files() {
+    local item
+    if git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        # Only files tracked by git, so local or ignored files are never linked
+        for item in "${DIRS[@]}" "${FILES[@]}"; do
+            git -C "$REPO" ls-files -- "$item"
+        done
+    else
+        for item in "${DIRS[@]}"; do
+            [[ -d "$REPO/$item" ]] && (cd "$REPO" && find "$item" -type f)
+        done
+        for item in "${FILES[@]}"; do
+            [[ -f "$REPO/$item" ]] && echo "$item"
+        done
+    fi
+}
+
+# ── Packages ──────────────────────────────────────────────────────────────────
+
+declare -A SECTION
+
+parse_packages() {
+    local line sec=""
+    while IFS= read -r line; do
+        line="${line%%#*}"
+        line="${line//[$'\t\r ']/}"
+        [[ -z "$line" ]] && continue
+        if [[ "$line" == \[*\] ]]; then
+            sec="${line//[\[\]]/}"
+            continue
+        fi
+        SECTION[$sec]+="$line"$'\n'
+    done < "$REPO/packages.txt"
+}
+
+OFFICIAL=()
+AUR=()
+
+# Sort the entries of one section into "official repository" and "AUR" lists
+resolve_section() {
+    local entry candidate found
+    while IFS= read -r entry; do
+        [[ -z "$entry" ]] && continue
+        found=0
+        IFS='|' read -ra options <<< "$entry"
+        for candidate in "${options[@]}"; do
+            if pacman -Q "$candidate" >/dev/null 2>&1; then found=1; break; fi   # already installed
+            if pacman -Si "$candidate" >/dev/null 2>&1; then OFFICIAL+=("$candidate"); found=1; break; fi
+        done
+        # Not in the official repositories: try the first name in the AUR
+        (( found )) || AUR+=("${options[0]}")
+    done <<< "${SECTION[$1]:-}"
+}
+
+aur_helper() {
+    local h
+    for h in paru yay; do
+        command -v "$h" >/dev/null 2>&1 && { echo "$h"; return 0; }
+    done
+    return 1
+}
+
+bootstrap_paru() {
+    local tmp
+    say "Installing paru (AUR helper) from the AUR"
+    run sudo pacman -S --needed base-devel git
+    tmp="$(mktemp -d)"
+    run git clone https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
+    if (( DRY_RUN )); then
+        printf '  [dry-run] (cd %s/paru-bin && makepkg -si)\n' "$tmp"
+    else
+        (cd "$tmp/paru-bin" && makepkg -si)
+    fi
+}
+
+install_packages() {
+    parse_packages
+    resolve_section core
+    if ask "Install the NVIDIA helper (prime-run) for dual GPU laptops?"; then resolve_section nvidia; fi
+    if ask "Install the extra apps used by the keybinds (firefox, yazi)?"; then resolve_section extras; fi
+
+    if (( ${#OFFICIAL[@]} )); then
+        say "Official packages to install: ${OFFICIAL[*]}"
+        # pacman shows the full list and asks before it does anything
+        run sudo pacman -S --needed "${OFFICIAL[@]}"
+    fi
+
+    if (( ${#AUR[@]} )); then
+        say "Packages from the AUR: ${AUR[*]}"
+        local helper
+        if ! helper="$(aur_helper)"; then
+            if ask "No AUR helper found. Install paru now?"; then
+                bootstrap_paru
+                helper=paru
+            else
+                warn "Skipping AUR packages. Install them yourself later: ${AUR[*]}"
+                return 0
+            fi
+        fi
+        run "$helper" -S --needed "${AUR[@]}"
+    fi
+}
+
+# ── Linking ───────────────────────────────────────────────────────────────────
+
+backup_path() {
+    run mkdir -p "$BACKUP/$(dirname "$1")"
+    run mv "$CONFIG/$1" "$BACKUP/$1"
+    BACKED_UP=1
+}
+
+link_file() {
+    local rel="$1" src="$REPO/$1" dst="$CONFIG/$1"
+    if [[ -L "$dst" && "$(readlink -f "$dst")" == "$(readlink -f "$src")" ]]; then
+        return 0   # already linked
+    fi
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        backup_path "$rel"
+    fi
+    run mkdir -p "$(dirname "$dst")"
+    run ln -s "$src" "$dst"
+}
+
+link_all() {
+    local d f count=0
+    # An older install may have linked whole folders into the repository; replace those by real folders
+    for d in "${DIRS[@]}"; do
+        if [[ -L "$CONFIG/$d" ]]; then
+            say "Replacing the folder link $CONFIG/$d by a real folder"
+            run rm "$CONFIG/$d"
+        fi
+    done
+    while IFS= read -r f; do
+        [[ -z "$f" ]] && continue
+        link_file "$f"
+        count=$((count + 1))
+    done < <(list_files)
+    if (( DRY_RUN )); then
+        say "Would link $count files into $CONFIG"
+    else
+        say "Linked $count files into $CONFIG"
+    fi
+    if (( BACKED_UP )); then
+        if (( DRY_RUN )); then
+            say "Existing files would be moved to $BACKUP"
+        else
+            say "Your old files were moved to $BACKUP"
+        fi
+    fi
+    return 0
+}
+
+prepare_files() {
+    local f
+    # Make sure the scripts can be started
+    for d in hypr/scripts waybar/scripts; do
+        [[ -d "$REPO/$d" ]] && run chmod +x "$REPO/$d"/*
+    done
+    # Folders the config expects
+    run mkdir -p "$HOME/Pictures/Wallpapers" "$HOME/Pictures/Screenshots" "$HOME/Videos/Recordings"
+    # Files that apps rewrite are copied once instead of linked
+    for f in "${COPY_ONCE[@]}"; do
+        if [[ ! -e "$CONFIG/$f" && -e "$REPO/$f" ]]; then
+            run cp "$REPO/$f" "$CONFIG/$f"
+        fi
+    done
+    # Starter file for machine specific settings (everything in it is commented out)
+    if [[ ! -e "$CONFIG/hypr/local.lua" ]]; then
+        run cp "$REPO/hypr/local.example.lua" "$CONFIG/hypr/local.lua"
+    fi
+}
+
+enable_services() {
+    command -v systemctl >/dev/null 2>&1 || return 0
+    if ask "Enable NetworkManager and power-profiles-daemon now?"; then
+        run sudo systemctl enable --now NetworkManager power-profiles-daemon
+    fi
+}
+
+# ── Uninstall ─────────────────────────────────────────────────────────────────
+
+uninstall() {
+    local f removed=0 newest
+    while IFS= read -r f; do
+        [[ -z "$f" ]] && continue
+        if [[ -L "$CONFIG/$f" && "$(readlink -f "$CONFIG/$f")" == "$(readlink -f "$REPO/$f")" ]]; then
+            run rm "$CONFIG/$f"
+            removed=$((removed + 1))
+        fi
+    done < <(list_files)
+    say "Removed $removed links"
+
+    newest="$(find "$HOME" -maxdepth 1 -type d -name '.config-backup-*' 2>/dev/null | sort | tail -n 1)"
+    if [[ -n "$newest" ]]; then
+        if ask "Restore your old files from $newest?"; then
+            # Copy back only files that do not exist now, never overwrite
+            while IFS= read -r f; do
+                if [[ ! -e "$CONFIG/$f" && ! -L "$CONFIG/$f" ]]; then
+                    run mkdir -p "$(dirname "$CONFIG/$f")"
+                    run cp -a "$newest/$f" "$CONFIG/$f"
+                fi
+            done < <(cd "$newest" && find . \( -type f -o -type l \) | sed 's|^\./||')
+            say "Restored. The backup folder is still there: $newest"
+        fi
+    else
+        say "No backup folder found, nothing to restore"
+    fi
+}
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+
+for arg in "$@"; do
+    case "$arg" in
+        -n|--dry-run)  DRY_RUN=1 ;;
+        --no-packages) DO_PACKAGES=0 ;;
+        --uninstall)   UNINSTALL=1 ;;
+        -h|--help)     usage; exit 0 ;;
+        *)             die "unknown option: $arg (try --help)" ;;
+    esac
+done
+
+(( EUID == 0 )) && die "do not run this as root; it asks for sudo when needed"
+(( DRY_RUN )) && say "Dry run: nothing will be changed"
+
+if [[ "$(readlink -f "$REPO")" == "$(readlink -f "$CONFIG")" ]]; then
+    die "this repository is your ~/.config itself. Clone it somewhere else (for example ~/.files) and run the installer from there."
+fi
+
+if (( UNINSTALL )); then
+    uninstall
+    exit 0
+fi
+
+mkdir -p "$CONFIG"
+
+if (( DO_PACKAGES )); then
+    if is_arch_based; then
+        install_packages
+    else
+        warn "Not an Arch based system: packages are not installed automatically."
+        warn "Install the programs listed in packages.txt with your package manager."
+    fi
+fi
+
+link_all
+prepare_files
+if is_arch_based && (( DO_PACKAGES )); then enable_services; fi
+
+cat <<MSG
+
+Done. Next steps:
+  1. Put wallpapers (images, optionally videos) into ~/Pictures/Wallpapers
+  2. Edit ~/.config/hypr/local.lua for your monitors, GPUs and keyboard layout
+  3. Log out and start the "Hyprland" session
+  4. Optional: make fish your login shell with: chsh -s "\$(command -v fish)"
+Undo everything with: ./install.sh --uninstall
+MSG

@@ -1,22 +1,43 @@
 #!/usr/bin/env bash
-# ~/.config/waybar/scripts/nvidia-gpu.sh
+# Waybar module: NVIDIA GPU usage, temperature and VRAM in use. Hidden when there is no NVIDIA GPU.
+# The text shows: usage, temperature and used VRAM in GB. The tooltip has the total VRAM and the percentage.
+# The color turns to warning at 75 degrees or 85% VRAM and to critical at 90 degrees or 95% VRAM.
+
+# Find the NVIDIA GPU on the PCI bus (vendor 0x10de, display class 0x03xxxx)
+dev=""
+for d in /sys/bus/pci/devices/*; do
+    [[ "$(cat "$d/vendor" 2>/dev/null)" == "0x10de" ]] || continue
+    [[ "$(cat "$d/class" 2>/dev/null)" == 0x03* ]] || continue
+    dev="$d"
+    break
+done
+if [[ -z "$dev" ]]; then
+    printf '{"text":""}\n'
+    exit 0
+fi
 
 if ! command -v nvidia-smi &>/dev/null; then
-    printf '{"text":"NVGPU N/A","tooltip":"nvidia-smi not found","class":"normal"}\n'
+    printf '{"text":"NV N/A","tooltip":"nvidia-smi not found","class":"normal"}\n'
     exit 0
 fi
 
-# if the GPU is asleep, do not wake it up with nvidia-smi
-status=$(cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status 2>/dev/null)
-if [[ "$status" == "suspended" ]]; then
-    printf '{"text":"NVGPU sleep","tooltip":"NVIDIA GPU is asleep (saving battery)","class":"normal"}\n'
+# If the GPU is asleep, do not wake it up by calling nvidia-smi
+if [[ "$(cat "$dev/power/runtime_status" 2>/dev/null)" == "suspended" ]]; then
+    printf '{"text":"NV sleep","tooltip":"NVIDIA GPU is asleep (saving battery)","class":"normal"}\n'
     exit 0
 fi
 
-read -r usage temp vram_used vram_total < <(
-    nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total \
-               --format=csv,noheader,nounits | tr -d ' ' | tr ',' ' '
+# usage, temperature, VRAM used (MiB), VRAM total (MiB), name (last, because it contains spaces)
+IFS=, read -r usage temp vram_used vram_total name < <(
+    nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,name \
+               --format=csv,noheader,nounits 2>/dev/null | sed 's/, */,/g'
 )
+usage="${usage%%.*}"
+temp="${temp%%.*}"
+if [[ -z "$usage" ]]; then
+    printf '{"text":"NV N/A","tooltip":"nvidia-smi failed","class":"normal"}\n'
+    exit 0
+fi
 
 class="normal"
 if [[ -n "$temp" && "$temp" -ge 90 ]]; then
@@ -25,8 +46,16 @@ elif [[ -n "$temp" && "$temp" -ge 75 ]]; then
     class="warning"
 fi
 
-vram_used_g=$(awk "BEGIN {printf \"%.1f\", $vram_used/1024}")
-vram_total_g=$(awk "BEGIN {printf \"%.1f\", $vram_total/1024}")
+vram_used_g=$(awk -v v="$vram_used" 'BEGIN {printf "%.1f", v / 1024}')
+vram_total_g=$(awk -v v="$vram_total" 'BEGIN {printf "%.1f", v / 1024}')
+vram_pct=$(awk -v u="$vram_used" -v t="$vram_total" 'BEGIN {if (t > 0) printf "%d", 100 * u / t; else print 0}')
 
-printf '{"text":"NVGPU %s%% %s°","tooltip":"NVIDIA RTX 4070 | Usage: %s%% | Temp: %s°C | VRAM: %s/%sG","class":"%s"}\n' \
-    "$usage" "$temp" "$usage" "$temp" "$vram_used_g" "$vram_total_g" "$class"
+# A full VRAM raises the warning level too
+if [[ "$vram_pct" -ge 95 ]]; then
+    class="critical"
+elif [[ "$vram_pct" -ge 85 && "$class" == "normal" ]]; then
+    class="warning"
+fi
+
+printf '{"text":"NV %s%% %s° %sG","tooltip":"%s | Usage: %s%% | Temp: %s°C | VRAM: %s / %s G (%s%%)","class":"%s"}\n' \
+    "$usage" "$temp" "$vram_used_g" "$name" "$usage" "$temp" "$vram_used_g" "$vram_total_g" "$vram_pct" "$class"

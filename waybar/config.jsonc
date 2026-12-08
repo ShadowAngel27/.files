@@ -1,25 +1,19 @@
-// ~/.config/waybar/config.jsonc
+// Waybar layout and modules. Colors and sizes are in style.css.
+// The custom/* modules run the scripts in ./scripts and read their JSON output.
 
 {
     "layer": "top",
     "position": "top",
-    "height": 26,
-    "margin-top": 4,
-    "margin-left": 8,
-    "margin-right": 8,
+    "height": 30,       // includes the 2px border on top and bottom
+    "margin-top": 5,    // same gap as gaps_out in hypr/looks.lua
+    "margin-left": 5,
+    "margin-right": 5,
     "spacing": 0,
 
-    // ── UKŁAD MODUŁÓW ─────────────────────────────────────────────────────────
+    // ── Layout: which modules appear where ────────────────────────────────────
 
     "modules-left": [
         "hyprland/workspaces",
-        // ── ZAKOMENTOWANE LEWE MODUŁY (TYTUŁ I MEDIA) ──
-        // "hyprland/window",
-        // "custom/media-prev",
-        // "custom/media-play",
-        // "custom/media-next",
-        // "custom/media-title",
-        // ── PRZENIESIONE ZASOBY SYSTEMOWE ──
         "custom/cpu",
         "custom/amd-gpu",
         "custom/nvidia-gpu",
@@ -31,11 +25,6 @@
     ],
 
     "modules-right": [
-        // ── ZAKOMENTOWANA ORYGINALNA POZYCJA ZASOBÓW (BYŁY PO PRAWEJ) ──
-        // "custom/cpu",
-        // "custom/amd-gpu",
-        // "custom/nvidia-gpu",
-        // "memory",
         "wireplumber",
         "custom/mic",
         "custom/powermode",
@@ -60,53 +49,6 @@
         "show-special": false
     },
 
-    // ── UNUSED / REVERTIBLE: WINDOW TITLE ─────────────────────────────────────
-    // (Zakomentowane – usuń /* i */ aby włączyć z powrotem)
-    /*
-    "hyprland/window": {
-        "format": ">> {title}",
-        "max-length": 40,
-        "separate-outputs": true,
-        "rewrite": {
-            "(.*) - Mozilla Firefox": "$1 [ff]",
-            "(.*) - Alacritty": "$1"
-        }
-    },
-    */
-
-    // ── UNUSED / REVERTIBLE: MEDIA CONTROLS ───────────────────────────────────
-    // (Zakomentowane – usuń /* i */ aby włączyć z powrotem)
-    /*
-    "custom/media-prev": {
-        "exec": "playerctl status 2>/dev/null | grep -q 'Playing\\|Paused' && echo '[⏮]' || echo ''",
-        "on-click": "playerctl previous",
-        "interval": 2,
-        "tooltip": false
-    },
-
-    "custom/media-play": {
-        "exec": "playerctl status 2>/dev/null | grep -q 'Playing' && echo '[⏸]' || playerctl status 2>/dev/null | grep -q 'Paused' && echo '[⏯]' || echo ''",
-        "on-click": "playerctl play-pause",
-        "interval": 1,
-        "tooltip": false
-    },
-
-    "custom/media-next": {
-        "exec": "playerctl status 2>/dev/null | grep -q 'Playing\\|Paused' && echo '[⏭]' || echo ''",
-        "on-click": "playerctl next",
-        "interval": 2,
-        "tooltip": false
-    },
-
-    "custom/media-title": {
-        "exec": "playerctl status 2>/dev/null | grep -q 'Playing\\|Paused' && playerctl metadata --format '{{ artist }} — {{ title }}' 2>/dev/null || echo ''",
-        "on-click": "~/.config/waybar/scripts/media.sh toggle-popup",
-        "interval": 2,
-        "max-length": 30,
-        "tooltip": false
-    },
-    */
-
     // ── CENTER: CLOCK ─────────────────────────────────────────────────────────
 
     "clock": {
@@ -115,7 +57,8 @@
         "interval": 1
     },
 
-    // ── SYSTEM MONITORING (TWÓJ ORYGINALNY SETUP SKRYPTÓW) ───────────────────
+    // ── LEFT: SYSTEM MONITORING ───────────────────────────────────────────────
+    // The GPU modules hide themselves when the computer has no such GPU.
 
     "custom/cpu": {
         "exec": "~/.config/waybar/scripts/cpu.sh",
@@ -154,11 +97,15 @@
         "max-volume": 100
     },
 
+    // Microphone: click mutes, scroll changes the volume, right click opens the input settings
     "custom/mic": {
         "exec": "~/.config/waybar/scripts/mic.sh",
         "return-type": "json",
         "interval": 3,
-        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "on-click-right": "pavucontrol -t 4",
+        "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 1%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 1%-"
     },
 
     // ── RIGHT: POWER INFO ─────────────────────────────────────────────────────
@@ -173,6 +120,7 @@
         "tooltip-format": "{timeTo}\nHealth: {health}%"
     },
 
+    // Eco / normal mode button (laptops). Click to switch manually, see hypr/scripts/power-mode.fish
     "custom/powermode": {
         "exec": "~/.config/hypr/scripts/power-mode.fish status",
         "return-type": "json",
@@ -203,6 +151,7 @@
         "on-click": "nm-connection-editor"
     },
 
+    // Wi-Fi hotspot through NetworkManager. Click to turn on or off, see scripts/hotspot.sh
     "custom/hotspot": {
         "exec": "~/.config/waybar/scripts/hotspot.sh",
         "return-type": "json",
@@ -213,14 +162,16 @@
 
     // ── RIGHT: EXTRAS ─────────────────────────────────────────────────────────
 
+    // Pending updates (checked once an hour). Click to update in a terminal.
     "custom/pacman": {
         "exec": "~/.config/waybar/scripts/pacman.sh",
         "return-type": "json",
         "interval": 3600,
-        "on-click": "alacritty -e paru",
+        "on-click": "alacritty -e sh -c 'command -v paru >/dev/null && paru || sudo pacman -Syu'",
         "tooltip": true
     },
 
+    // Screen recording with wf-recorder. Click to start or stop.
     "custom/recorder": {
         "exec": "~/.config/waybar/scripts/recorder.sh",
         "return-type": "json",

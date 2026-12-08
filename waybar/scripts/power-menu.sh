@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Power menu in rofi (Super+M and the [PWR] button in Waybar).
+# Pressing the key again while the menu is open closes it.
 if pgrep -x rofi > /dev/null; then
     hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "", key = "Escape" })'
     exit 0

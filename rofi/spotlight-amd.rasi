@@ -1,4 +1,7 @@
-@import "/home/shadow_angel/.config/rofi/spotlight.rasi"
+/* Launcher with a red border and an "AMD" label. Use it with LAUNCHER_THEME in hypr/local.lua.
+   For an Intel GPU change the label text and the colors below. */
+
+@import "~/.config/rofi/spotlight.rasi"
 
 window {
     border-color: #ed1c24;

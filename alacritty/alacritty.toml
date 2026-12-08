@@ -1,7 +1,9 @@
+# Alacritty terminal: colors, font and window settings.
+
 [window]
 dynamic_padding = true
 decorations = "None"
-title = "Alacritty@CachyOS"
+title = "Alacritty"
 opacity = 0.85
 decorations_theme_variant = "Dark"
 

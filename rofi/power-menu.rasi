@@ -1,3 +1,6 @@
+/* Power menu (Super+M): a small list with Lock, Logout, Suspend, Hibernate, Reboot, Shutdown.
+   The entries are defined in waybar/scripts/power-menu.sh. */
+
 configuration {
     show-icons: false;
 }
