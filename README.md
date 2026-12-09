@@ -82,7 +82,7 @@ To update later: `cd ~/.dotfiles && git pull && ./install.sh --no-packages`.
 
 ## Keybinds
 
-`Super` is the Windows / logo key.
+`Super` is the Windows / Command / Logo key.
 
 | Key | Action |
 |---|---|
