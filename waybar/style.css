@@ -30,7 +30,6 @@ window#waybar {
 /* ── BASE MODULE ──────────────────────────────────────────────*/
 
 #workspaces,
-#window,
 #clock,
 #cpu,
 #custom-cpu,
@@ -47,11 +46,7 @@ window#waybar {
 #idle-inhibitor,
 #custom-notifications,
 #tray,
-#custom-power,
-#custom-media-prev,
-#custom-media-play,
-#custom-media-next,
-#custom-media-title {
+#custom-power {
     color:            #a3a3a3;
     background-color: transparent;
     padding:          2px 8px;
@@ -60,7 +55,6 @@ window#waybar {
 }
 
 #workspaces        { border-left: none; }
-#custom-media-prev  { border-left: none; }
 
 /* ── WORKSPACES ───────────────────────────────────────────────*/
 
@@ -76,10 +70,6 @@ window#waybar {
 #workspaces button.occupied { color: #a3a3a3; }
 #workspaces button.urgent   { color: #ffffff; background: #404040; }
 
-/* ── WINDOW TITLE ─────────────────────────────────────────────*/
-
-#window { color: #737373; }
-
 /* ── CLOCK ────────────────────────────────────────────────────*/
 
 #clock {
@@ -87,13 +77,6 @@ window#waybar {
     font-weight: 700;
     border-left: none;
 }
-
-/* ── MEDIA ────────────────────────────────────────────────────*/
-
-#custom-media-prev,
-#custom-media-play,
-#custom-media-next,
-#custom-media-title { color: #d4d4d4; }
 
 /* ── HARDWARE STATUS (CPU, GPU, MEMORY) ───────────────────────*/
 
