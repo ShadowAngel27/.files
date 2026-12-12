@@ -38,9 +38,11 @@ window#waybar {
 #memory,
 #wireplumber,
 #custom-mic,
+#custom-powermode,
 #battery,
-#backlight,
+#custom-backlight,
 #network,
+#custom-hotspot,
 #custom-pacman,
 #custom-recorder,
 #idle-inhibitor,
@@ -101,7 +103,7 @@ window#waybar {
 
 /* ── MISC MODULES ─────────────────────────────────────────────*/
 
-#backlight, #network, #custom-pacman, #custom-notifications { color: #a3a3a3; }
+#custom-powermode, #custom-backlight, #network, #custom-hotspot, #custom-pacman, #custom-notifications { color: #a3a3a3; }
 
 #network.disconnected { color: #525252; }
 #idle-inhibitor.activated { color: #ffffff; font-weight: 700; }
