@@ -24,6 +24,23 @@ The bar (left half, then right half):
 
 ![Lock screen](assets/screenshots/lockscreen.png)
 
+## Table of contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Keybinds](#keybinds)
+- [Customize](#customize)
+  - [Machine specific settings](#machine-specific-settings-confighyprlocallua)
+  - [Apps used by the keybinds](#apps-used-by-the-keybinds)
+  - [Clipboard history](#clipboard-history)
+  - [Wallpapers](#wallpapers)
+  - [Hotspot](#hotspot)
+  - [Look](#look)
+- [What is inside](#what-is-inside)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
+
 ## Features
 
 - **Hyprland 0.57+ with the Lua config**, split into small files (`hypr/*.lua`) with comments.
