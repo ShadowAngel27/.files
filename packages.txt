@@ -39,6 +39,7 @@ gvfs
 # Screenshots, recording, clipboard
 grim
 slurp
+hyprpicker
 satty
 wf-recorder
 wl-clipboard
