@@ -116,6 +116,7 @@ To update later: `cd ~/.dotfiles && git pull && ./install.sh --no-packages`.
 | `Super + P` / `Super + J` | Pseudo-tile / toggle split direction |
 | `Super + L` | Lock screen |
 | `Super + M` | Power menu |
+| `Super + Shift + P` | Pick a color from the screen (hex value copied) |
 | `Super + arrows` | Move focus |
 | `Super + Shift + arrows` | Move window |
 | `Super + 1`...`0` | Go to workspace 1...10 |
@@ -126,6 +127,7 @@ To update later: `cd ~/.dotfiles && git pull && ./install.sh --no-packages`.
 | `Super + left button` / `right button` | Drag / resize a window |
 | `Super + Shift + W` | Next wallpaper |
 | `Super + Alt + W` | Switch between static and animated wallpaper |
+| `Super + Alt + B` | Toggle the bar (hide / show Waybar) |
 | `Super + Alt + S` | Screenshot of an area: copied to the clipboard at once, then opens the editor (nothing is saved unless you press `Ctrl+S`) |
 | `Super + Alt + Shift + S` | Screenshot of the focused monitor: copied to the clipboard and saved automatically, no editor |
 | `Print` / `Shift + Print` | Same two screenshots, if your keyboard has the key |
@@ -159,6 +161,7 @@ The terminal, browser and file manager are three variables at the top of
 Only the last 100 entries are kept, and anything bigger than 5 MiB (large images) is not stored.
 Change the two numbers at the top of [`hypr/scripts/clipboard-store.sh`](hypr/scripts/clipboard-store.sh).
 Clear the whole history with `cliphist wipe`. Note that everything you copy is stored, passwords included.
+The clipboard itself survives closing the app you copied from (`wl-clip-persist` runs at startup).
 
 ### Wallpapers
 

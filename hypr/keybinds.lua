@@ -15,6 +15,7 @@ hl.bind("SUPER + SPACE",         hl.dsp.exec_cmd("rofi -show drun -modi drun -th
 hl.bind("SUPER + B",             hl.dsp.exec_cmd(browser))
 hl.bind("SUPER + E",             hl.dsp.exec_cmd(files))
 hl.bind("SUPER + SHIFT + E",     hl.dsp.exec_cmd(terminal .. " -e yazi"))
+hl.bind("SUPER + SHIFT + P",     hl.dsp.exec_cmd("hyprpicker -a"))   -- pick a color, hex copied to the clipboard
 -- Clipboard history (filled by the wl-paste watchers started in autostart.lua)
 hl.bind("SUPER + SHIFT + V",     hl.dsp.exec_cmd("bash -c 'cliphist list | rofi -dmenu -display-columns 2 -theme ~/.config/rofi/cliphist.rasi | cliphist decode | wl-copy'"))
 
@@ -41,6 +42,7 @@ hl.bind("SUPER + J",             hl.dsp.layout("togglesplit"))
 hl.bind("SUPER + L",             hl.dsp.exec_cmd("hyprlock"))
 hl.bind("SUPER + M",             hl.dsp.exec_cmd("~/.config/waybar/scripts/power-menu.sh"))
 hl.bind("SUPER + N",             hl.dsp.exec_cmd("pkill -x hyprsunset || hyprsunset -t 5000"))   -- night light on/off
+hl.bind("SUPER + ALT + B",       hl.dsp.exec_cmd("pkill -x waybar || waybar &"))   -- toggle the bar
 
 -- ── Focus and moving windows ─────────────────────────────────────────────────
 hl.bind("SUPER + left",          hl.dsp.focus({ direction = "left"  }))
