@@ -26,7 +26,6 @@
       "key": "CPU",
       "keyColor": "38;5;108",
       "temp": true,
-      "tempSensor": "/sys/class/hwmon/hwmon6/temp1_input",
       "format": "{1} ({4}) @ {6}GHz {8}"
     },
     {
@@ -52,13 +51,6 @@
       "key": "Disk /         ",
       "keyColor": "38;5;144",
       "folders": "/",
-      "format": "{size-used} / {size-total} ({size-percentage})"
-    },
-    {
-      "type": "disk",
-      "key": "Disk /mnt/disk1",
-      "keyColor": "38;5;144",
-      "folders": "/mnt/disk1",
       "format": "{size-used} / {size-total} ({size-percentage})"
     },
     "break",
