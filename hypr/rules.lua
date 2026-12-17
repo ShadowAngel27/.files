@@ -40,3 +40,7 @@ hl.window_rule({
 -- No animations for the wallpaper layers
 hl.layer_rule({ match = { namespace = "mpvpaper" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "hyprpaper" }, no_anim = true })
+
+-- Waybar slides in and out of the top edge when toggled (Super+Alt+B),
+-- instead of fading like the other layers
+hl.layer_rule({ name = "waybar-slide", match = { namespace = "waybar" }, animation = "slide" })
