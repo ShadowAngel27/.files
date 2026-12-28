@@ -36,6 +36,7 @@ The bar (left half, then right half):
   - [Clipboard history](#clipboard-history)
   - [Wallpapers](#wallpapers)
   - [Hotspot](#hotspot)
+  - [Screen recording](#screen-recording)
   - [Look](#look)
 - [What is inside](#what-is-inside)
 - [Troubleshooting](#troubleshooting)
@@ -45,7 +46,8 @@ The bar (left half, then right half):
 
 - **Hyprland 0.57+ with the Lua config**, split into small files (`hypr/*.lua`) with comments.
 - **Waybar** with CPU, GPU (AMD and NVIDIA, hidden when you have none), memory, volume, microphone, brightness,
-  battery, network, updates, hotspot, screen recorder and a power menu.
+  battery, network, updates, hotspot, a screen recorder (full screen or a selected region, with optional
+  microphone or desktop audio) and a power menu.
 - **Eco mode** for laptops: on battery it switches to the power-saver profile, drops the screen to about 60 Hz,
   turns off blur and animations, locks sooner and shows a static wallpaper. It switches back when you plug in.
 - **Wallpapers**: static images (hyprpaper) or animated videos (mpvpaper), switched with a key.
@@ -182,6 +184,14 @@ PASSWORD=at-least-8-characters
 If the file does not exist, a random password is created and shown once in a notification.
 The hotspot never starts by itself. With a single Wi-Fi card your computer is disconnected from Wi-Fi
 while the hotspot is on, so share an internet connection that comes from a cable.
+
+### Screen recording
+
+The recorder button in Waybar starts and stops a recording of the whole screen. Right click opens
+a menu: record the whole screen or a region picked on screen, each with the microphone, the desktop
+audio or no sound at all — `wf-recorder` takes a single audio source, so the microphone and the
+desktop audio cannot be recorded together. Recordings land in `~/Videos/Recordings` as MP4, and a
+notification shows the file name once the recording is saved.
 
 ### Look
 
