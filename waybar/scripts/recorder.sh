@@ -22,9 +22,9 @@ is_active() {
 
 status() {
     if is_active; then
-        printf '{"text":"[●REC]","tooltip":"Recording — click to stop","class":"recording"}\n'
+        printf '{"text":"● REC","tooltip":"Recording — click to stop","class":"recording"}\n'
     else
-        printf '{"text":"[REC]","tooltip":"Click to record the screen | Right click: region and audio options","class":"stopped"}\n'
+        printf '{"text":"REC","tooltip":"Click to record the screen | Right click: region and audio options","class":"stopped"}\n'
     fi
 }
 

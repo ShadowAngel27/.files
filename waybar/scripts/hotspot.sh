@@ -86,7 +86,7 @@ if [[ "$1" == "toggle" ]]; then
 fi
 
 if is_active; then
-    printf '{"text":"HOTSPOT [ON]","alt":"active","tooltip":"Hotspot active. Click to turn off"}\n'
+    printf '{"text":"HOTSPOT ON","alt":"active","class":"active","tooltip":"Hotspot active. Click to turn off"}\n'
 else
-    printf '{"text":"HOTSPOT [OFF]","alt":"inactive","tooltip":"Hotspot off. Click to turn on"}\n'
+    printf '{"text":"HOTSPOT OFF","alt":"inactive","class":"inactive","tooltip":"Hotspot off. Click to turn on"}\n'
 fi

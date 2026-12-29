@@ -33,5 +33,9 @@ elif [[ "$temp" != "N/A" && "$temp" -ge 80 ]]; then
     class="warning"
 fi
 
-printf '{"text":"AMD %s%% %s°","tooltip":"AMD GPU | Usage: %s%% | Temp: %s°C","class":"%s"}\n' \
-    "$usage" "$temp" "$usage" "$temp" "$class"
+bars=(▁ ▂ ▃ ▄ ▅ ▆ ▇ █)
+bar=""
+[[ "$usage" =~ ^[0-9]+$ ]] && bar="${bars[usage >= 100 ? 7 : usage * 8 / 100]} "
+
+printf '{"text":"AMD %s%s%% %s°","tooltip":"AMD GPU | Usage: %s%% | Temp: %s°C","class":"%s"}\n' \
+    "$bar" "$usage" "$temp" "$usage" "$temp" "$class"

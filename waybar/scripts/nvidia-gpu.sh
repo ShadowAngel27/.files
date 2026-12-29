@@ -57,5 +57,9 @@ elif [[ "$vram_pct" -ge 85 && "$class" == "normal" ]]; then
     class="warning"
 fi
 
-printf '{"text":"NV %s%% %s° %sG","tooltip":"%s | Usage: %s%% | Temp: %s°C | VRAM: %s / %s G (%s%%)","class":"%s"}\n' \
-    "$usage" "$temp" "$vram_used_g" "$name" "$usage" "$temp" "$vram_used_g" "$vram_total_g" "$vram_pct" "$class"
+bars=(▁ ▂ ▃ ▄ ▅ ▆ ▇ █)
+bar=""
+[[ "$usage" =~ ^[0-9]+$ ]] && bar="${bars[usage >= 100 ? 7 : usage * 8 / 100]} "
+
+printf '{"text":"NV %s%s%% %s° %sG","tooltip":"%s | Usage: %s%% | Temp: %s°C | VRAM: %s / %s G (%s%%)","class":"%s"}\n' \
+    "$bar" "$usage" "$temp" "$vram_used_g" "$name" "$usage" "$temp" "$vram_used_g" "$vram_total_g" "$vram_pct" "$class"

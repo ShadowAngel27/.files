@@ -43,7 +43,7 @@
     // ── LEFT: WORKSPACES ──────────────────────────────────────────────────────
 
     "hyprland/workspaces": {
-        "format": "[{name}]",
+        "format": "{name}",
         "on-click": "activate",
         "all-outputs": false,
         "show-special": false
@@ -52,7 +52,7 @@
     // ── CENTER: CLOCK ─────────────────────────────────────────────────────────
 
     "clock": {
-        "format": "[ {:%a %d %b  %H:%M:%S} ]",
+        "format": "{:%a %d %b  %H:%M:%S}",
         "tooltip-format": "<tt>{calendar}</tt>",
         "interval": 1
     },
@@ -82,7 +82,8 @@
     },
 
     "memory": {
-        "format": "RAM {used:.1f}G",
+        "format": "RAM {icon} {used:.1f}G",
+        "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
         "interval": 5,
         "tooltip-format": "Used: {used:.1f}G / {total:.1f}G\nSwap: {swapUsed:.1f}G / {swapTotal:.1f}G"
     },
@@ -113,8 +114,8 @@
     "battery": {
         "interval": 30,
         "format": "BAT {capacity}% {icon}",
-        "format-charging": "BAT {capacity}% [CHG]",
-        "format-plugged": "BAT {capacity}% [AC]",
+        "format-charging": "BAT {capacity}% CHG",
+        "format-plugged": "BAT {capacity}% AC",
         "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
         "states": { "warning": 30, "critical": 15 },
         "tooltip-format": "{timeTo}\nHealth: {health}%"
@@ -144,8 +145,8 @@
         "interval": 3,
         "format-wifi": "NET {essid} {signalStrength}%",
         "format-ethernet": "ETH ↑{bandwidthUpBytes} ↓{bandwidthDownBytes}",
-        "format-disconnected": "NET [DOWN]",
-        "format-linked": "NET [no IP]",
+        "format-disconnected": "NET DOWN",
+        "format-linked": "NET no IP",
         "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\n↑ {bandwidthUpBits}  ↓ {bandwidthDownBits}",
         "tooltip-format-ethernet": "{ifname}\n↑ {bandwidthUpBits}  ↓ {bandwidthDownBits}",
         "on-click": "nm-connection-editor"
@@ -186,8 +187,8 @@
     "idle_inhibitor": {
         "format": "{icon}",
         "format-icons": {
-            "activated":   "[INH]",
-            "deactivated": "[   ]"
+            "activated":   "AWAKE",
+            "deactivated": "IDLE"
         },
         "tooltip-format-activated":   "Idle inhibitor ON",
         "tooltip-format-deactivated": "Idle inhibitor OFF"
@@ -211,7 +212,7 @@
     },
 
     "custom/power": {
-        "format": "[PWR]",
+        "format": "PWR",
         "tooltip": false,
         "on-click": "~/.config/waybar/scripts/power-menu.sh"
     }
