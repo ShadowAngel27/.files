@@ -37,6 +37,11 @@ start() {
     if [[ "$mode" == "region" ]]; then
         geom=$(slurp) || { notify-send -t 2500 Recorder "Cancelled"; return 1; }
         args+=(-g "$geom")
+    else
+        # With several monitors wf-recorder asks which one to record, and there
+        # is no terminal to answer in, so pass the focused monitor.
+        output=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+        [[ -n "$output" ]] && args+=(-o "$output")
     fi
     if [[ "$audio" == "mic" ]]; then
         args+=(--audio)
@@ -90,7 +95,7 @@ menu() {
         "region" \
         "region + mic" \
         "region + desktop audio" \
-        | rofi -dmenu -i -p Recorder -theme ~/.config/rofi/power-menu.rasi) || return 0
+        | rofi -dmenu -i -p Recorder -theme ~/.config/rofi/power-menu.rasi -theme-str "window { width: 340px; }") || return 0
     case "$chosen" in
         "screen")                  start screen "" ;;
         "screen + mic")            start screen mic ;;
